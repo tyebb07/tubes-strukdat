@@ -1,4 +1,5 @@
-#include "Tubes.h"
+#include "tubes.h"
+#include <iostream>
 using namespace std;
 
 void createList(ListPost &post, ListTag &tag) {
@@ -8,7 +9,7 @@ void createList(ListPost &post, ListTag &tag) {
     tag.last = Nil;
 }
 
-void insertFirstPost(ListPost &list, AddressPost baru) {
+void insertFirstPost(ListPost &list, adrPost baru) {
     baru->relasi.first = Nil;
     baru->relasi.last = Nil;
     baru->prev = Nil;
@@ -19,284 +20,207 @@ void insertFirstPost(ListPost &list, AddressPost baru) {
     } else {
         list.first->prev = baru;
     }
+
     list.first = baru;
 }
 
-void insertLastTag(ListTag &list, AddressTag baru) {
+void insertLastTag(ListTag &list, adrTag baru) {
     baru->next = Nil;
     baru->prev = list.last;
 
-    if (list.first == Nil) {
+    if (list.last == Nil) {
         list.first = baru;
     } else {
         list.last->next = baru;
     }
+
     list.last = baru;
 }
 
-AddressPost cariPost(ListPost list, string id) {
-    AddressPost p;
-    p = list.first;
+adrPost cariPost(ListPost list, string id) {
+    adrPost posisi = list.first;
 
-    while (p != Nil && p->info.id != id) {
-        p = p->next;
+    while (posisi != Nil && posisi->info.id != id) {
+        posisi = posisi->next;
     }
-    return p;
+
+    return posisi;
 }
 
-AddressTag cariTag(ListTag list, string id) {
-    AddressTag p;
-    p = list.first;
+adrTag cariTag(ListTag list, string id) {
+    adrTag posisi = list.first;
 
-    while (p != Nil && p->info.id != id) {
-        p = p->next;
+    while (posisi != Nil && posisi->info.id != id) {
+        posisi = posisi->next;
     }
-    return p;
+
+    return posisi;
 }
 
-bool berelasi(AddressPost post, AddressTag tag) {
-    AddressRelasi r;
-    r = post->relasi.first;
+bool berelasi(adrPost post, adrTag tag) {
+    adrRelasi posisi = post->relasi.first;
 
-    while (r != Nil && r->idTag != tag->info.id) {
-        r = r->next;
+    while (posisi != Nil && posisi->idTag != tag->info.id) {
+        posisi = posisi->next;
     }
-    return r != Nil;
+
+    return posisi != Nil;
 }
 
-void pasangTag(AddressPost post, AddressTag tag, string waktu) {
-    AddressRelasi baru, p, sebelum;
-
-    if (!berelasi(post, tag)) {
-        baru = new ElemenRelasi;
-        baru->idPost = post->info.id;
-        baru->idTag = tag->info.id;
-        baru->waktuTambah = waktu;
-        baru->tag = tag;
-
-        p = post->relasi.first;
-        sebelum = Nil;
-
-        while (p != Nil && p->idTag < tag->info.id) {
-            sebelum = p;
-            p = p->next;
-        }
-
-        baru->prev = sebelum;
-        baru->next = p;
-
-        if (sebelum == Nil) {
-            post->relasi.first = baru;
-        } else {
-            sebelum->next = baru;
-        }
-
-        if (p == Nil) {
-            post->relasi.last = baru;
-        } else {
-            p->prev = baru;
-        }
-    }
-}
-
-void hapusRelasi(AddressPost post, AddressTag tag) {
-    AddressRelasi r;
-    r = post->relasi.first;
-
-    while (r != Nil && r->idTag != tag->info.id) {
-        r = r->next;
+bool pasangTag(adrPost post, adrTag tag, adrRelasi baru, string waktu) {
+    if (berelasi(post, tag)) {
+        return false;
     }
 
-    if (r != Nil) {
-        if (r->prev == Nil) {
-            post->relasi.first = r->next;
-        } else {
-            r->prev->next = r->next;
-        }
+    adrRelasi posisi = post->relasi.first;
+    adrRelasi sebelum = Nil;
 
-        if (r->next == Nil) {
-            post->relasi.last = r->prev;
-        } else {
-            r->next->prev = r->prev;
-        }
-
-        delete r;
-    }
-}
-
-void hapusPost(ListPost &list, AddressPost post) {
-    while (post->relasi.first != Nil) {
-        hapusRelasi(post, post->relasi.first->tag);
+    while (posisi != Nil && posisi->idTag < tag->info.id) {
+        sebelum = posisi;
+        posisi = posisi->next;
     }
 
-    if (post->prev == Nil) {
-        list.first = post->next;
+    baru->idPost = post->info.id;
+    baru->idTag = tag->info.id;
+    baru->tag = tag;
+    baru->waktuTambah = waktu;
+    baru->prev = sebelum;
+    baru->next = posisi;
+
+    if (sebelum == Nil) {
+        post->relasi.first = baru;
     } else {
-        post->prev->next = post->next;
+        sebelum->next = baru;
     }
 
-    if (post->next == Nil) {
-        list.last = post->prev;
+    if (posisi == Nil) {
+        post->relasi.last = baru;
     } else {
-        post->next->prev = post->prev;
+        posisi->prev = baru;
     }
 
-    delete post;
-}
-
-void hapusTag(ListTag &tags, ListPost posts, BinTree &akar, AddressTag tag) {
-    AddressPost p;
-    p = posts.first;
-
-    while (p != Nil) {
-        hapusRelasi(p, tag);
-        p = p->next;
-    }
-
-    hapusBST(akar, tag->info.nama);
-
-    if (tag->prev == Nil) {
-        tags.first = tag->next;
-    } else {
-        tag->prev->next = tag->next;
-    }
-
-    if (tag->next == Nil) {
-        tags.last = tag->prev;
-    } else {
-        tag->next->prev = tag->prev;
-    }
-
-    delete tag;
-}
-
-int jumlahTag(AddressPost post) {
-    AddressRelasi r;
-    int jumlah;
-
-    jumlah = 0;
-    r = post->relasi.first;
-
-    while (r != Nil) {
-        jumlah++;
-        r = r->next;
-    }
-    return jumlah;
-}
-
-int jumlahPost(ListPost list, AddressTag tag) {
-    AddressPost p;
-    int jumlah;
-
-    jumlah = 0;
-    p = list.first;
-
-    while (p != Nil) {
-        if (berelasi(p, tag)) {
-            jumlah++;
-        }
-        p = p->next;
-    }
-    return jumlah;
+    return true;
 }
 
 void tampilPost(ListPost list) {
-    AddressPost p;
-    AddressRelasi r;
+    adrPost post = list.first;
+    adrRelasi relasi;
 
-    p = list.first;
+    while (post != Nil) {
+        cout << post->info.id << " | " << post->info.userId << " | "
+             << post->info.konten << " | " << post->info.media << " | "
+             << post->info.waktuBuat;
 
-    while (p != Nil) {
-        cout << "ID Post     : " << p->info.id << endl;
-        cout << "ID Pengguna : " << p->info.userId << endl;
-        cout << "Konten      : " << p->info.konten << endl;
-        cout << "Media       : " << p->info.media << endl;
-        cout << "Tanggal     : " << p->info.waktuBuat << endl;
-        cout << "Jumlah Tag  : " << jumlahTag(p) << endl;
-        cout << "Tag         : ";
+        relasi = post->relasi.first;
 
-        r = p->relasi.first;
+        while (relasi != Nil) {
+            cout << " #" << relasi->tag->info.nama
+                 << " (" << relasi->waktuTambah << ")";
 
-        while (r != Nil) {
-            cout << "#" << r->tag->info.nama << " ";
-            r = r->next;
+            relasi = relasi->next;
         }
 
-        cout << endl << endl;
-        p = p->next;
+        cout << endl;
+        post = post->next;
     }
 }
 
-void tampilPostTag(ListPost list, AddressTag tag) {
-    AddressPost p;
-    p = list.first;
+void tampilPostTag(ListPost list, adrTag tag) {
+    adrPost post = list.first;
 
-    while (p != Nil) {
-        if (berelasi(p, tag)) {
-            cout << p->info.id << " | "
-                 << p->info.userId << " | "
-                 << p->info.konten << " | "
-                 << p->info.media << " | "
-                 << p->info.waktuBuat << endl;
+    while (post != Nil) {
+        if (berelasi(post, tag)) {
+            cout << post->info.id << " | " << post->info.userId << " | "
+                 << post->info.konten << " | " << post->info.media << " | "
+                 << post->info.waktuBuat << endl;
         }
-        p = p->next;
+
+        post = post->next;
     }
 }
 
 void tampilTag(ListTag tags, ListPost posts) {
-    AddressTag t;
-    t = tags.first;
+    adrTag tag = tags.first;
 
-    while (t != Nil) {
-        cout << "ID Tag      : " << t->info.id << endl;
-        cout << "Nama Tag    : #" << t->info.nama << endl;
-        cout << "Jumlah Post : " << jumlahPost(posts, t) << endl;
+    while (tag != Nil) {
+        cout << tag->info.id << " #" << tag->info.nama
+             << " (" << jumlahPost(posts, tag) << " post)" << endl;
 
-        tampilPostTag(posts, t);
-
-        cout << endl;
-        t = t->next;
+        tampilPostTag(posts, tag);
+        tag = tag->next;
     }
 }
 
-int frekuensi(ListPost list, string idTag, string awal, string akhir) {
-    AddressPost p;
-    AddressRelasi r;
-    int jumlah;
+int jumlahTag(adrPost post) {
+    int jumlah = 0;
+    adrRelasi relasi = post->relasi.first;
 
-    jumlah = 0;
-    p = list.first;
-
-    while (p != Nil) {
-        r = p->relasi.first;
-
-        while (r != Nil) {
-            if (r->idTag == idTag &&
-                r->waktuTambah >= awal &&
-                r->waktuTambah <= akhir) {
-                jumlah++;
-            }
-            r = r->next;
-        }
-        p = p->next;
+    while (relasi != Nil) {
+        jumlah++;
+        relasi = relasi->next;
     }
+
     return jumlah;
 }
 
-void insertBST(BinTree &akar, AddressTag tag) {
-    if (akar == Nil) {
-        akar = new NodeBST;
-        akar->tag = tag;
-        akar->left = Nil;
-        akar->right = Nil;
-    } else if (tag->info.nama < akar->tag->info.nama) {
-        insertBST(akar->left, tag);
-    } else if (tag->info.nama > akar->tag->info.nama) {
-        insertBST(akar->right, tag);
+int jumlahPost(ListPost list, adrTag tag) {
+    int jumlah = 0;
+    adrPost post = list.first;
+
+    while (post != Nil) {
+        if (berelasi(post, tag)) {
+            jumlah++;
+        }
+
+        post = post->next;
     }
+
+    return jumlah;
 }
 
-AddressTag cariBST(BinTree akar, string nama) {
+int frekuensi(ListPost list, string idTag, string awal, string akhir) {
+    int jumlah = 0;
+    adrPost post = list.first;
+    adrRelasi relasi;
+
+    while (post != Nil) {
+        relasi = post->relasi.first;
+
+        while (relasi != Nil) {
+            if (relasi->idTag == idTag && relasi->waktuTambah >= awal
+                && relasi->waktuTambah <= akhir) {
+                jumlah++;
+            }
+
+            relasi = relasi->next;
+        }
+
+        post = post->next;
+    }
+
+    return jumlah;
+}
+
+bool insertBST(BinTree &akar, BinTree baru) {
+    if (akar == Nil) {
+        baru->left = Nil;
+        baru->right = Nil;
+        akar = baru;
+        return true;
+    }
+
+    if (baru->tag->info.nama < akar->tag->info.nama) {
+        return insertBST(akar->left, baru);
+    }
+
+    if (baru->tag->info.nama > akar->tag->info.nama) {
+        return insertBST(akar->right, baru);
+    }
+
+    return false;
+}
+
+adrTag cariBST(BinTree akar, string nama) {
     while (akar != Nil && akar->tag->info.nama != nama) {
         if (nama < akar->tag->info.nama) {
             akar = akar->left;
@@ -308,59 +232,8 @@ AddressTag cariBST(BinTree akar, string nama) {
     if (akar == Nil) {
         return Nil;
     }
+
     return akar->tag;
-}
-
-AddressTag minimum(BinTree akar) {
-    if (akar == Nil) {
-        return Nil;
-    }
-
-    while (akar->left != Nil) {
-        akar = akar->left;
-    }
-    return akar->tag;
-}
-
-AddressTag maksimum(BinTree akar) {
-    if (akar == Nil) {
-        return Nil;
-    }
-
-    while (akar->right != Nil) {
-        akar = akar->right;
-    }
-    return akar->tag;
-}
-
-void hapusBST(BinTree &akar, string nama) {
-    BinTree temp;
-    AddressTag pengganti;
-
-    if (akar != Nil) {
-        if (nama < akar->tag->info.nama) {
-            hapusBST(akar->left, nama);
-        } else if (nama > akar->tag->info.nama) {
-            hapusBST(akar->right, nama);
-        } else {
-            temp = akar;
-
-            if (akar->left == Nil && akar->right == Nil) {
-                akar = Nil;
-                delete temp;
-            } else if (akar->left == Nil) {
-                akar = akar->right;
-                delete temp;
-            } else if (akar->right == Nil) {
-                akar = akar->left;
-                delete temp;
-            } else {
-                pengganti = minimum(akar->right);
-                akar->tag = pengganti;
-                hapusBST(akar->right, pengganti->info.nama);
-            }
-        }
-    }
 }
 
 void inOrder(BinTree akar) {
@@ -387,6 +260,30 @@ void postOrder(BinTree akar) {
     }
 }
 
+adrTag minimum(BinTree akar) {
+    if (akar == Nil) {
+        return Nil;
+    }
+
+    while (akar->left != Nil) {
+        akar = akar->left;
+    }
+
+    return akar->tag;
+}
+
+adrTag maksimum(BinTree akar) {
+    if (akar == Nil) {
+        return Nil;
+    }
+
+    while (akar->right != Nil) {
+        akar = akar->right;
+    }
+
+    return akar->tag;
+}
+
 int tinggi(BinTree akar) {
     int kiri, kanan;
 
@@ -398,10 +295,10 @@ int tinggi(BinTree akar) {
     kanan = tinggi(akar->right);
 
     if (kiri > kanan) {
-        return kiri + 1;
-    } else {
-        return kanan + 1;
+        return 1 + kiri;
     }
+
+    return 1 + kanan;
 }
 
 int jumlahNode(BinTree akar) {
@@ -412,22 +309,120 @@ int jumlahNode(BinTree akar) {
     return 1 + jumlahNode(akar->left) + jumlahNode(akar->right);
 }
 
-void popularitas(ListTag tags, ListPost posts) {
-    struct DataPopularitas {
+bool hapusRelasi(adrPost post, adrTag tag) {
+    adrRelasi r = post->relasi.first;
+
+    while (r != Nil && r->idTag != tag->info.id) {
+        r = r->next;
+    }
+
+    if (r == Nil) {
+        return false;
+    }
+
+    if (r->prev == Nil) {
+        post->relasi.first = r->next;
+    } else {
+        r->prev->next = r->next;
+    }
+
+    if (r->next == Nil) {
+        post->relasi.last = r->prev;
+    } else {
+        r->next->prev = r->prev;
+    }
+
+    delete r;
+    return true;
+}
+
+void hapusPost(ListPost &list, adrPost post) {
+    while (post->relasi.first != Nil) {
+        hapusRelasi(post, post->relasi.first->tag);
+    }
+
+    if (post->prev == Nil) {
+        list.first = post->next;
+    } else {
+        post->prev->next = post->next;
+    }
+
+    if (post->next == Nil) {
+        list.last = post->prev;
+    } else {
+        post->next->prev = post->prev;
+    }
+
+    delete post;
+}
+
+void hapusBST(BinTree &akar, string nama) {
+    BinTree lama;
+    adrTag pengganti;
+
+    if (akar == Nil) {
+        return;
+    }
+
+    if (nama < akar->tag->info.nama) {
+        hapusBST(akar->left, nama);
+    } else if (nama > akar->tag->info.nama) {
+        hapusBST(akar->right, nama);
+    } else if (akar->left != Nil && akar->right != Nil) {
+        pengganti = minimum(akar->right);
+        akar->tag = pengganti;
+        hapusBST(akar->right, pengganti->info.nama);
+    } else {
+        lama = akar;
+
+        if (akar->left != Nil) {
+            akar = akar->left;
+        } else {
+            akar = akar->right;
+        }
+
+        delete lama;
+    }
+}
+
+void hapusTag(ListTag &tags, ListPost posts, BinTree &akar, adrTag tag) {
+    adrPost post = posts.first;
+
+    while (post != Nil) {
+        hapusRelasi(post, tag);
+        post = post->next;
+    }
+
+    hapusBST(akar, tag->info.nama);
+
+    if (tag->prev == Nil) {
+        tags.first = tag->next;
+    } else {
+        tag->prev->next = tag->next;
+    }
+
+    if (tag->next == Nil) {
+        tags.last = tag->prev;
+    } else {
+        tag->next->prev = tag->prev;
+    }
+
+    delete tag;
+}
+
+void popularitas(ListTag tags, ListPost posts, bool hanyaTeratas) {
+    struct Peringkat {
         string nama;
         int jumlah;
     };
 
-    AddressTag t;
-    DataPopularitas temp, *data;
-    int n, i, j;
+    int n = 0;
+    int i, j;
+    adrTag tag = tags.first;
 
-    n = 0;
-    t = tags.first;
-
-    while (t != Nil) {
+    while (tag != Nil) {
         n++;
-        t = t->next;
+        tag = tag->next;
     }
 
     if (n == 0) {
@@ -435,41 +430,35 @@ void popularitas(ListTag tags, ListPost posts) {
         return;
     }
 
-    data = new DataPopularitas[n];
-    t = tags.first;
+    Peringkat *data = new Peringkat[n];
+
+    tag = tags.first;
 
     for (i = 0; i < n; i++) {
-        data[i].nama = t->info.nama;
-        data[i].jumlah = jumlahPost(posts, t);
-        t = t->next;
+        data[i].nama = tag->info.nama;
+        data[i].jumlah = jumlahPost(posts, tag);
+        tag = tag->next;
     }
 
-    for (i = 0; i < n - 1; i++) {
-        for (j = 0; j < n - i - 1; j++) {
-            if (data[j].jumlah < data[j + 1].jumlah) {
-                temp = data[j];
-                data[j] = data[j + 1];
-                data[j + 1] = temp;
-            }
+    for (i = 1; i < n; i++) {
+        Peringkat simpan = data[i];
+        j = i;
+
+        while (j > 0 && data[j - 1].jumlah < simpan.jumlah) {
+            data[j] = data[j - 1];
+            j--;
         }
+
+        data[j] = simpan;
     }
 
-    cout << "=== URUTAN POPULARITAS ===" << endl;
-
-    for (i = 0; i < n; i++) {
-        cout << i + 1 << ". #" << data[i].nama
-             << " : " << data[i].jumlah << " postingan" << endl;
-    }
-
-    cout << endl;
-    cout << "Tag paling populer:" << endl;
-
-    if (data[0].jumlah == 0) {
-        cout << "Belum ada tag yang digunakan." << endl;
+    if (hanyaTeratas && data[0].jumlah == 0) {
+        cout << "Belum ada tag yang dipakai." << endl;
     } else {
         for (i = 0; i < n; i++) {
-            if (data[i].jumlah == data[0].jumlah) {
-                cout << "#" << data[i].nama << endl;
+            if (!hanyaTeratas || data[i].jumlah == data[0].jumlah) {
+                cout << "#" << data[i].nama << " : "
+                     << data[i].jumlah << " post" << endl;
             }
         }
     }
@@ -477,52 +466,11 @@ void popularitas(ListTag tags, ListPost posts) {
     delete[] data;
 }
 
-void pasanganTag(ListPost posts, ListTag tags) {
-    AddressTag t1, t2;
-    AddressPost p;
-    int jumlah;
-    bool ditemukan;
-
-    ditemukan = false;
-    t1 = tags.first;
-
-    while (t1 != Nil) {
-        t2 = t1->next;
-
-        while (t2 != Nil) {
-            jumlah = 0;
-            p = posts.first;
-
-            while (p != Nil) {
-                if (berelasi(p, t1) && berelasi(p, t2)) {
-                    jumlah++;
-                }
-                p = p->next;
-            }
-
-            if (jumlah > 0) {
-                cout << "#" << t1->info.nama
-                     << " dan #" << t2->info.nama
-                     << " : " << jumlah << " kali" << endl;
-
-                ditemukan = true;
-            }
-            t2 = t2->next;
-        }
-        t1 = t1->next;
-    }
-
-    if (!ditemukan) {
-        cout << "Belum ada pasangan tag." << endl;
-    }
-}
-
 bool tanggalValid(string tanggal) {
     int tahun, bulan, hari, i;
     int batas[13] = {0,31,28,31,30,31,30,31,31,30,31,30,31};
-    bool valid;
 
-    valid = tanggal.length() == 10;
+    bool valid = tanggal.size() == 10;
 
     for (i = 0; i < 10 && valid; i++) {
         if (i == 4 || i == 7) {
@@ -540,11 +488,61 @@ bool tanggalValid(string tanggal) {
     bulan = stoi(tanggal.substr(5, 2));
     hari = stoi(tanggal.substr(8, 2));
 
-    if (tahun % 400 == 0 ||
-        (tahun % 4 == 0 && tahun % 100 != 0)) {
+    if (tahun % 400 == 0 || (tahun % 4 == 0 && tahun % 100 != 0)) {
         batas[2] = 29;
     }
 
-    return tahun > 0 && bulan >= 1 && bulan <= 12 &&
-           hari >= 1 && hari <= batas[bulan];
+    return tahun > 0 && bulan >= 1 && bulan <= 12
+           && hari >= 1 && hari <= batas[bulan];
+}
+
+int hitungPasangan(ListPost posts, adrTag pertama, adrTag kedua) {
+    adrPost post = posts.first;
+    int jumlah = 0;
+
+    while (post != Nil) {
+        if (berelasi(post, pertama) && berelasi(post, kedua)) {
+            jumlah++;
+        }
+
+        post = post->next;
+    }
+
+    return jumlah;
+}
+
+void tampilPasangan(ListPost posts, ListTag tags) {
+    adrTag pertama, kedua;
+    int tertinggi = 0;
+    int jumlah, tahap;
+
+    for (tahap = 1; tahap <= 2; tahap++) {
+        pertama = tags.first;
+
+        while (pertama != Nil) {
+            kedua = pertama->next;
+
+            while (kedua != Nil) {
+                jumlah = hitungPasangan(posts, pertama, kedua);
+
+                if (tahap == 1 && jumlah > tertinggi) {
+                    tertinggi = jumlah;
+                }
+
+                if (tahap == 2 && jumlah == tertinggi && jumlah > 0) {
+                    cout << "#" << pertama->info.nama
+                         << " + #" << kedua->info.nama
+                         << " : " << jumlah << " post" << endl;
+                }
+
+                kedua = kedua->next;
+            }
+
+            pertama = pertama->next;
+        }
+    }
+
+    if (tertinggi == 0) {
+        cout << "Belum ada pasangan tag.\n";
+    }
 }

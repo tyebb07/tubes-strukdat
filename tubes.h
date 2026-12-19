@@ -1,173 +1,193 @@
 #ifndef TUBES_H_INCLUDED
 #define TUBES_H_INCLUDED
 
-#include <iostream>
 #include <string>
 using namespace std;
 
 #define Nil nullptr
 
-typedef struct ElemenPost* AddressPost;
-typedef struct ElemenTag* AddressTag;
-typedef struct ElemenRelasi* AddressRelasi;
+typedef struct ElemenPost* adrPost;
+typedef struct ElemenTag* adrTag;
+typedef struct ElemenRelasi* adrRelasi;
 typedef struct NodeBST* BinTree;
 
 struct InfoPost {
-    string id, userId, konten, media, waktuBuat;
+    string id;
+    string userId;
+    string konten;
+    string media;
+    string waktuBuat;
 };
 
 struct InfoTag {
-    string id, nama;
+    string id;
+    string nama;
 };
 
 struct ElemenTag {
     InfoTag info;
-    AddressTag next, prev;
+    adrTag next;
+    adrTag prev;
 };
 
 struct ElemenRelasi {
-    string idPost, idTag, waktuTambah;
-    AddressTag tag;
-    AddressRelasi next, prev;
+    string idPost;
+    string idTag;
+    adrTag tag;
+    string waktuTambah;
+    adrRelasi next;
+    adrRelasi prev;
 };
 
 struct ListRelasi {
-    AddressRelasi first, last;
+    adrRelasi first;
+    adrRelasi last;
 };
 
 struct ElemenPost {
     InfoPost info;
     ListRelasi relasi;
-    AddressPost next, prev;
+    adrPost next;
+    adrPost prev;
 };
 
 struct ListPost {
-    AddressPost first, last;
+    adrPost first;
+    adrPost last;
 };
 
 struct ListTag {
-    AddressTag first, last;
+    adrTag first;
+    adrTag last;
 };
 
 struct NodeBST {
-    AddressTag tag;
-    BinTree left, right;
+    adrTag tag;
+    BinTree left;
+    BinTree right;
 };
 
-/* I.S. List baru dibuat.
-   F.S. Kedua list kosong. */
+/* I.S. Kedua list baru dibuat.
+   F.S. Kepala dan ekor kedua list kosong. */
 void createList(ListPost &post, ListTag &tag);
 
-/* I.S. Post baru tersedia.
-   F.S. Post masuk di awal list. */
-void insertFirstPost(ListPost &list, AddressPost baru);
+/* I.S. Post baru memiliki ID unik dan belum terhubung.
+   F.S. Post menjadi kepala dengan list relasi kosong. */
+void insertFirstPost(ListPost &list, adrPost baru);
 
-/* I.S. Tag baru tersedia.
-   F.S. Tag masuk di akhir list. */
-void insertLastTag(ListTag &list, AddressTag baru);
+/* I.S. Tag baru memiliki ID dan nama unik.
+   F.S. Tag menjadi ekor list. */
+void insertLastTag(ListTag &list, adrTag baru);
 
-/* I.S. List post tersedia.
-   F.S. Menghasilkan alamat post atau Nil. */
-AddressPost cariPost(ListPost list, string id);
+/* I.S. List boleh kosong.
+   F.S. Menghasilkan alamat post dengan ID yang dicari, atau Nil. */
+adrPost cariPost(ListPost list, string id);
 
-/* I.S. List tag tersedia.
-   F.S. Menghasilkan alamat tag atau Nil. */
-AddressTag cariTag(ListTag list, string id);
+/* I.S. List boleh kosong.
+   F.S. Menghasilkan alamat tag dengan ID yang dicari, atau Nil. */
+adrTag cariTag(ListTag list, string id);
 
-/* I.S. Post dan tag valid.
-   F.S. Menghasilkan status relasi. */
-bool berelasi(AddressPost post, AddressTag tag);
+/* I.S. Kedua alamat valid.
+   F.S. Menghasilkan true jika tag terpasang pada post. */
+bool berelasi(adrPost post, adrTag tag);
 
-/* I.S. Post dan tag tersedia.
-   F.S. Relasi ditambahkan jika belum ada. */
-void pasangTag(AddressPost post, AddressTag tag, string waktu);
+/* I.S. Post dan tag terdaftar, simpul baru belum dipakai.
+   F.S. Menyisipkan relasi menurut ID tag dan menghasilkan true,
+        atau false untuk duplikat. */
+bool pasangTag(adrPost post, adrTag tag, adrRelasi baru, string waktu);
 
-/* I.S. Post dan tag valid.
-   F.S. Relasi dihapus jika ditemukan. */
-void hapusRelasi(AddressPost post, AddressTag tag);
-
-/* I.S. Post terdaftar.
-   F.S. Post beserta relasinya dihapus. */
-void hapusPost(ListPost &list, AddressPost post);
-
-/* I.S. Tag terdaftar.
-   F.S. Tag beserta relasi dan simpul BST dihapus. */
-void hapusTag(ListTag &tags, ListPost posts, BinTree &akar, AddressTag tag);
-
-/* I.S. List post tersedia.
-   F.S. Semua postingan dan tag ditampilkan. */
+/* I.S. List boleh kosong.
+   F.S. Mencetak setiap post beserta nama tag miliknya. */
 void tampilPost(ListPost list);
 
 /* I.S. Tag valid.
-   F.S. Postingan pengguna tag ditampilkan. */
-void tampilPostTag(ListPost list, AddressTag tag);
+   F.S. Mencetak ID, pengguna dan isi setiap post yang memakai tag. */
+void tampilPostTag(ListPost list, adrTag tag);
 
 /* I.S. Kedua list tersedia.
-   F.S. Semua tag dan postingan ditampilkan. */
+   F.S. Mencetak semua tag beserta post pemakainya. */
 void tampilTag(ListTag tags, ListPost posts);
 
 /* I.S. Post valid.
-   F.S. Menghasilkan jumlah tag. */
-int jumlahTag(AddressPost post);
+   F.S. Menghitung banyak relasi pada satu post. */
+int jumlahTag(adrPost post);
 
 /* I.S. Tag valid.
-   F.S. Menghasilkan jumlah postingan. */
-int jumlahPost(ListPost list, AddressTag tag);
+   F.S. Menghitung post yang menggunakan tag. */
+int jumlahPost(ListPost list, adrTag tag);
 
-/* I.S. Rentang tanggal valid.
-   F.S. Menghasilkan frekuensi tag. */
+/* I.S. Tanggal valid berformat YYYY-MM-DD, awal tidak melewati akhir.
+   F.S. Menghitung pemakaian ID tag pada periode termasuk kedua batas. */
 int frekuensi(ListPost list, string idTag, string awal, string akhir);
 
-/* I.S. Kedua list tersedia.
-   F.S. Popularitas tag ditampilkan secara menurun. */
-void popularitas(ListTag tags, ListPost posts);
+/* I.S. Akar valid atau Nil, simpul baru menunjuk tag valid.
+   F.S. Menyisipkan berdasarkan nama. Nama duplikat menghasilkan false. */
+bool insertBST(BinTree &akar, BinTree baru);
 
-/* I.S. Kedua list tersedia.
-   F.S. Pasangan tag dan frekuensinya ditampilkan. */
-void pasanganTag(ListPost posts, ListTag tags);
+/* I.S. BST valid atau kosong.
+   F.S. Menghasilkan alamat tag berdasarkan nama, atau Nil. */
+adrTag cariBST(BinTree akar, string nama);
 
-/* I.S. Tag valid dan nama belum terdaftar.
-   F.S. Simpul ditambahkan ke BST. */
-void insertBST(BinTree &akar, AddressTag tag);
-
-/* I.S. BST tersedia.
-   F.S. Menghasilkan alamat tag atau Nil. */
-AddressTag cariBST(BinTree akar, string nama);
-
-/* I.S. BST tersedia.
-   F.S. Simpul dihapus jika ditemukan. */
-void hapusBST(BinTree &akar, string nama);
-
-/* I.S. BST tersedia.
-   F.S. Traversal inorder ditampilkan. */
+/* I.S. BST boleh kosong.
+   F.S. Mencetak nama tag dalam urutan kiri akar kanan. */
 void inOrder(BinTree akar);
 
-/* I.S. BST tersedia.
-   F.S. Traversal preorder ditampilkan. */
+/* I.S. BST boleh kosong.
+   F.S. Mencetak nama tag dalam urutan akar kiri kanan. */
 void preOrder(BinTree akar);
 
-/* I.S. BST tersedia.
-   F.S. Traversal postorder ditampilkan. */
+/* I.S. BST boleh kosong.
+   F.S. Mencetak nama tag dalam urutan kiri kanan akar. */
 void postOrder(BinTree akar);
 
-/* I.S. BST tersedia.
-   F.S. Menghasilkan tag minimum atau Nil. */
-AddressTag minimum(BinTree akar);
+/* I.S. BST boleh kosong.
+   F.S. Menghasilkan tag dengan nama minimum secara alfabetis, atau Nil. */
+adrTag minimum(BinTree akar);
 
-/* I.S. BST tersedia.
-   F.S. Menghasilkan tag maksimum atau Nil. */
-AddressTag maksimum(BinTree akar);
+/* I.S. BST boleh kosong.
+   F.S. Menghasilkan tag dengan nama maksimum secara alfabetis, atau Nil. */
+adrTag maksimum(BinTree akar);
 
-/* I.S. BST tersedia.
-   F.S. Menghasilkan tinggi BST. */
+/* I.S. BST boleh kosong.
+   F.S. Menghitung tinggi dalam tingkat. Pohon kosong bernilai nol. */
 int tinggi(BinTree akar);
 
-/* I.S. BST tersedia.
-   F.S. Menghasilkan jumlah simpul BST. */
+/* I.S. BST boleh kosong.
+   F.S. Menjumlahkan akar dan simpul kedua subpohon. */
 int jumlahNode(BinTree akar);
 
-/* I.S. Tanggal berupa string.
-   F.S. Menghasilkan status validitas tanggal. */
+/* I.S. Post dan tag valid, relasi dialokasikan dengan new.
+   F.S. Menghapus pasangan yang ditemukan dan mengembalikan true,
+        atau false bila tidak ada. */
+bool hapusRelasi(adrPost post, adrTag tag);
+
+/* I.S. Post terdaftar dan dialokasikan dengan new.
+   F.S. Menghapus post beserta relasinya. Tag tetap terdaftar. */
+void hapusPost(ListPost &list, adrPost post);
+
+/* I.S. BST berisi simpul dinamis atau kosong.
+   F.S. Menghapus simpul bernama sesuai kunci bila ditemukan. */
+void hapusBST(BinTree &akar, string nama);
+
+/* I.S. Tag dinamis terdaftar pada list dan BST.
+   F.S. Menghapus seluruh relasi menuju tag, simpul BST, lalu tag. */
+void hapusTag(ListTag &tags, ListPost posts, BinTree &akar, adrTag tag);
+
+/* I.S. Kedua list tersedia.
+   F.S. Menampilkan semua tag teratas yang dipakai
+        atau seluruh peringkat menurun. */
+void popularitas(ListTag tags, ListPost posts, bool hanyaTeratas);
+
+/* I.S. Masukan berupa teks.
+   F.S. Memeriksa format YYYY-MM-DD, bulan, hari dan tahun kabisat. */
 bool tanggalValid(string tanggal);
+
+/* I.S. Dua tag berbeda dan valid.
+   F.S. Menghasilkan jumlah post yang memakai keduanya. */
+int hitungPasangan(ListPost posts, adrTag pertama, adrTag kedua);
+
+/* I.S. List tersedia, boleh kosong.
+   F.S. Semua pasangan dengan frekuensi bersama tertinggi ditampilkan. */
+void tampilPasangan(ListPost posts, ListTag tags);
 
 #endif

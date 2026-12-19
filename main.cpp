@@ -1,46 +1,39 @@
-#include "Tubes.h"
+#include "tubes.h"
+#include <iostream>
 using namespace std;
 
 /* I.S. Program dimulai dengan data kosong.
-   F.S. Program selesai dan memori dibersihkan. */
+   F.S. Pilihan dijalankan dan memori dilepas saat program berakhir. */
 
 int main() {
     ListPost daftarPost;
     ListTag daftarTag;
-    BinTree akar;
+    BinTree akar = Nil;
+    adrPost post;
+    adrTag tag;
+    adrRelasi relasi;
+    BinTree simpul;
 
-    AddressPost post;
-    AddressTag tag;
-
-    string pilihan;
-    string idPost;
-    string idTag;
-    string namaTag;
-    string tanggal;
-    string tanggalAwal;
-    string tanggalAkhir;
+    string pilihan, idPost, idTag, namaTag;
+    string tanggal, tanggalAwal, tanggalAkhir;
 
     createList(daftarPost, daftarTag);
-    akar = Nil;
 
     do {
-        cout << endl;
-        cout << "========== POSTINGAN DAN TAG ==========" << endl;
-        cout << "1. Tambah Postingan" << endl;
-        cout << "2. Tambah Tag" << endl;
-        cout << "3. Pasang Tag" << endl;
-        cout << "4. Hapus Postingan" << endl;
-        cout << "5. Hapus Tag" << endl;
-        cout << "6. Hapus Relasi" << endl;
-        cout << "7. Tampilkan Semua Data" << endl;
-        cout << "8. Cari dan Cek Relasi" << endl;
-        cout << "9. Frekuensi Tag" << endl;
-        cout << "10. Popularitas Tag" << endl;
-        cout << "11. Tampilkan BST" << endl;
-        cout << "12. Analisis Pasangan Tag" << endl;
-        cout << "0. Keluar" << endl;
-        cout << "=======================================" << endl;
-        cout << "Pilihan: ";
+        cout << "\n=== POSTINGAN DAN TAG ===\n"
+             << "1. Tambah post          2. Tambah tag\n"
+             << "3. Pasang tag           4. Semua post dan tag\n"
+             << "5. Semua tag dan post   6. Cari post lewat nama tag\n"
+             << "7. Frekuensi periode    8. Traversal dan statistik BST\n"
+             << "9. Cari post dan hitung tag\n"
+             << "10. Cari tag dan hitung post\n"
+             << "11. Cek relasi          12. Hapus relasi\n"
+             << "13. Hapus post          14. Hapus tag dan simpul BST\n"
+             << "15. Tag terpopuler      16. Urutan popularitas\n"
+             << "17. Pasangan tag teratas\n"
+             << "0. Keluar\n";
+
+        cout << "Pilih menu: ";
         getline(cin, pilihan);
 
         if (!cin) {
@@ -48,278 +41,243 @@ int main() {
         }
 
         if (pilihan == "1") {
-            cout << "ID Post: ";
+            cout << "ID post: ";
             getline(cin, idPost);
 
-            if (idPost.empty() ||
-                cariPost(daftarPost, idPost) != Nil) {
-                cout << "ID tidak valid atau sudah ada." << endl;
+            if (idPost.find_first_not_of(" \t") == string::npos
+                || cariPost(daftarPost, idPost) != Nil) {
+                cout << "ID post kosong atau sudah ada.\n";
             } else {
-                post = new ElemenPost;
-                post->info.id = idPost;
+                InfoPost info;
 
-                cout << "ID Pengguna: ";
-                getline(cin, post->info.userId);
+                info.id = idPost;
+
+                cout << "ID pengguna: ";
+                getline(cin, info.userId);
 
                 cout << "Konten: ";
-                getline(cin, post->info.konten);
+                getline(cin, info.konten);
 
-                cout << "Media: ";
-                getline(cin, post->info.media);
+                cout << "Media (boleh kosong): ";
+                getline(cin, info.media);
 
-                cout << "Tanggal (YYYY-MM-DD): ";
-                getline(cin, post->info.waktuBuat);
+                cout << "Tanggal dibuat (YYYY-MM-DD): ";
+                getline(cin, info.waktuBuat);
 
-                if (tanggalValid(post->info.waktuBuat) &&
-                    !post->info.userId.empty() &&
-                    (!post->info.konten.empty() ||
-                     !post->info.media.empty())) {
+                if (info.userId.find_first_not_of(" \t") == string::npos
+                    || (info.konten.empty() && info.media.empty())
+                    || !tanggalValid(info.waktuBuat)) {
+                    cout << "Periksa pengguna, isi post dan tanggal.\n";
+                } else {
+                    post = new ElemenPost;
+                    post->info = info;
 
                     insertFirstPost(daftarPost, post);
-                    cout << "Postingan berhasil ditambahkan." << endl;
 
-                } else {
-                    delete post;
-                    cout << "Data postingan tidak valid." << endl;
+                    cout << "Post ditambahkan.\n";
                 }
             }
 
         } else if (pilihan == "2") {
-            cout << "ID Tag: ";
+            cout << "ID tag: ";
             getline(cin, idTag);
 
-            cout << "Nama Tag (tanpa #): ";
+            cout << "Nama tag tanpa #: ";
             getline(cin, namaTag);
 
-            if (idTag.empty() || namaTag.empty() ||
-                namaTag[0] == '#' ||
-                cariTag(daftarTag, idTag) != Nil ||
-                cariBST(akar, namaTag) != Nil) {
-
-                cout << "Tag tidak valid atau sudah ada." << endl;
-
+            if (idTag.find_first_not_of(" \t") == string::npos
+                || namaTag.find_first_not_of(" \t") == string::npos
+                || namaTag[0] == '#'
+                || cariTag(daftarTag, idTag) != Nil
+                || cariBST(akar, namaTag) != Nil) {
+                cout << "ID atau nama tag tidak valid atau sudah ada.\n";
             } else {
                 tag = new ElemenTag;
 
                 tag->info.id = idTag;
                 tag->info.nama = namaTag;
 
-                insertLastTag(daftarTag, tag);
-                insertBST(akar, tag);
+                simpul = new NodeBST;
+                simpul->tag = tag;
 
-                cout << "Tag berhasil ditambahkan." << endl;
+                insertBST(akar, simpul);
+                insertLastTag(daftarTag, tag);
+
+                cout << "Tag ditambahkan.\n";
             }
 
-        } else if (pilihan == "3") {
-            cout << "ID Post: ";
+        } else if (pilihan == "3" || pilihan == "11" || pilihan == "12") {
+            cout << "ID post: ";
             getline(cin, idPost);
 
-            cout << "ID Tag: ";
+            post = cariPost(daftarPost, idPost);
+
+            cout << "ID tag: ";
             getline(cin, idTag);
 
-            post = cariPost(daftarPost, idPost);
             tag = cariTag(daftarTag, idTag);
 
             if (post == Nil || tag == Nil) {
-                cout << "Post atau tag tidak ditemukan." << endl;
+                cout << "Post atau tag tidak ditemukan.\n";
 
-            } else if (berelasi(post, tag)) {
-                cout << "Tag sudah terpasang." << endl;
+            } else if (pilihan == "11") {
+                if (berelasi(post, tag)) {
+                    cout << "Terhubung.\n";
+                } else {
+                    cout << "Tidak terhubung.\n";
+                }
+
+            } else if (pilihan == "12") {
+                if (hapusRelasi(post, tag)) {
+                    cout << "Relasi dihapus.\n";
+                } else {
+                    cout << "Relasi tidak ditemukan.\n";
+                }
 
             } else {
                 cout << "Tanggal pemasangan (YYYY-MM-DD): ";
                 getline(cin, tanggal);
 
-                if (tanggalValid(tanggal) &&
-                    tanggal >= post->info.waktuBuat) {
-
-                    pasangTag(post, tag, tanggal);
-                    cout << "Tag berhasil dipasang." << endl;
-
+                if (!tanggalValid(tanggal) || tanggal < post->info.waktuBuat) {
+                    cout << "Tanggal tidak valid atau mendahului post.\n";
                 } else {
-                    cout << "Tanggal tidak valid." << endl;
+                    relasi = new ElemenRelasi;
+
+                    if (pasangTag(post, tag, relasi, tanggal)) {
+                        cout << "Tag terpasang.\n";
+                    } else {
+                        delete relasi;
+                        cout << "Tag sudah terpasang.\n";
+                    }
                 }
             }
 
         } else if (pilihan == "4") {
-            cout << "ID Post: ";
-            getline(cin, idPost);
-
-            post = cariPost(daftarPost, idPost);
-
-            if (post != Nil) {
-                hapusPost(daftarPost, post);
-                cout << "Postingan berhasil dihapus." << endl;
-            } else {
-                cout << "Postingan tidak ditemukan." << endl;
+            if (daftarPost.first == Nil) {
+                cout << "Belum ada post.\n";
             }
+
+            tampilPost(daftarPost);
 
         } else if (pilihan == "5") {
-            cout << "ID Tag: ";
-            getline(cin, idTag);
-
-            tag = cariTag(daftarTag, idTag);
-
-            if (tag != Nil) {
-                hapusTag(daftarTag, daftarPost, akar, tag);
-                cout << "Tag berhasil dihapus." << endl;
-            } else {
-                cout << "Tag tidak ditemukan." << endl;
+            if (daftarTag.first == Nil) {
+                cout << "Belum ada tag.\n";
             }
 
+            tampilTag(daftarTag, daftarPost);
+
         } else if (pilihan == "6") {
-            cout << "ID Post: ";
-            getline(cin, idPost);
+            cout << "Nama tag tanpa #: ";
+            getline(cin, namaTag);
 
-            cout << "ID Tag: ";
-            getline(cin, idTag);
+            tag = cariBST(akar, namaTag);
 
-            post = cariPost(daftarPost, idPost);
-            tag = cariTag(daftarTag, idTag);
-
-            if (post != Nil && tag != Nil &&
-                berelasi(post, tag)) {
-
-                hapusRelasi(post, tag);
-                cout << "Relasi berhasil dihapus." << endl;
-
+            if (tag == Nil) {
+                cout << "Tag tidak ditemukan.\n";
+            } else if (jumlahPost(daftarPost, tag) == 0) {
+                cout << "Tag belum dipakai.\n";
             } else {
-                cout << "Relasi tidak ditemukan." << endl;
+                tampilPostTag(daftarPost, tag);
             }
 
         } else if (pilihan == "7") {
-            cout << endl;
-            cout << "=== DAFTAR POSTINGAN ===" << endl;
-
-            if (daftarPost.first == Nil) {
-                cout << "Belum ada postingan." << endl;
-            } else {
-                tampilPost(daftarPost);
-            }
-
-            cout << "=== DAFTAR TAG ===" << endl;
-
-            if (daftarTag.first == Nil) {
-                cout << "Belum ada tag." << endl;
-            } else {
-                tampilTag(daftarTag, daftarPost);
-            }
-
-        } else if (pilihan == "8") {
-            cout << "ID Post (Enter jika hanya mencari tag): ";
-            getline(cin, idPost);
-
-            cout << "Nama Tag (Enter jika hanya mencari post): ";
-            getline(cin, namaTag);
-
-            post = cariPost(daftarPost, idPost);
-            tag = cariBST(akar, namaTag);
-
-            if (!idPost.empty()) {
-                if (post != Nil) {
-                    cout << "Post ditemukan." << endl;
-                    cout << "Konten: " << post->info.konten << endl;
-                    cout << "Jumlah tag: "
-                         << jumlahTag(post) << endl;
-                } else {
-                    cout << "Post tidak ditemukan." << endl;
-                }
-            }
-
-            if (!namaTag.empty()) {
-                if (tag != Nil) {
-                    cout << "Tag ditemukan." << endl;
-                    cout << "ID Tag: " << tag->info.id << endl;
-                    cout << "Jumlah post: "
-                         << jumlahPost(daftarPost, tag) << endl;
-
-                    tampilPostTag(daftarPost, tag);
-                } else {
-                    cout << "Tag tidak ditemukan." << endl;
-                }
-            }
-
-            if (post != Nil && tag != Nil) {
-                if (berelasi(post, tag)) {
-                    cout << "Post dan tag berelasi." << endl;
-                } else {
-                    cout << "Post dan tag tidak berelasi." << endl;
-                }
-            }
-
-            if (idPost.empty() && namaTag.empty()) {
-                cout << "Masukkan ID post atau nama tag." << endl;
-            }
-
-        } else if (pilihan == "9") {
-            cout << "ID Tag: ";
+            cout << "ID tag: ";
             getline(cin, idTag);
 
             tag = cariTag(daftarTag, idTag);
 
-            if (tag != Nil) {
-                cout << "Tanggal awal (YYYY-MM-DD): ";
+            if (tag == Nil) {
+                cout << "Tag tidak ditemukan.\n";
+            } else {
+                cout << "Awal (YYYY-MM-DD): ";
                 getline(cin, tanggalAwal);
 
-                cout << "Tanggal akhir (YYYY-MM-DD): ";
+                cout << "Akhir (YYYY-MM-DD): ";
                 getline(cin, tanggalAkhir);
 
-                if (tanggalValid(tanggalAwal) &&
-                    tanggalValid(tanggalAkhir) &&
-                    tanggalAwal <= tanggalAkhir) {
+                if (tanggalValid(tanggalAwal)
+                    && tanggalValid(tanggalAkhir)
+                    && tanggalAwal <= tanggalAkhir) {
 
-                    cout << "Frekuensi #" << tag->info.nama << ": "
-                         << frekuensi(daftarPost, idTag,
+                    cout << "Frekuensi: "
+                         << frekuensi(daftarPost, tag->info.id,
                                       tanggalAwal, tanggalAkhir)
-                         << " kali" << endl;
+                         << endl;
 
                 } else {
-                    cout << "Periode tidak valid." << endl;
+                    cout << "Periode tidak valid.\n";
                 }
-            } else {
-                cout << "Tag tidak ditemukan." << endl;
             }
 
-        } else if (pilihan == "10") {
-            popularitas(daftarTag, daftarPost);
-
-        } else if (pilihan == "11") {
+        } else if (pilihan == "8") {
             if (akar == Nil) {
-                cout << "BST masih kosong." << endl;
+                cout << "BST kosong. Tinggi: 0, jumlah: 0\n";
             } else {
-                cout << "In-order   : ";
+                cout << "In-order: ";
                 inOrder(akar);
-                cout << endl;
 
-                cout << "Pre-order  : ";
+                cout << "\nPre-order: ";
                 preOrder(akar);
-                cout << endl;
 
-                cout << "Post-order : ";
+                cout << "\nPost-order: ";
                 postOrder(akar);
-                cout << endl;
 
-                cout << "Minimum    : "
-                     << minimum(akar)->info.nama << endl;
-
-                cout << "Maksimum   : "
-                     << maksimum(akar)->info.nama << endl;
-
-                cout << "Tinggi BST : "
-                     << tinggi(akar) << endl;
-
-                cout << "Jumlah Node: "
-                     << jumlahNode(akar) << endl;
+                cout << "\nMinimum: " << minimum(akar)->info.nama << endl;
+                cout << "Maksimum: " << maksimum(akar)->info.nama << endl;
+                cout << "Tinggi: " << tinggi(akar) << endl;
+                cout << "Jumlah simpul: " << jumlahNode(akar) << endl;
             }
 
-        } else if (pilihan == "12") {
-            pasanganTag(daftarPost, daftarTag);
+        } else if (pilihan == "9" || pilihan == "13") {
+            cout << "ID post: ";
+            getline(cin, idPost);
 
-        } else if (pilihan == "0") {
-            cout << "Program selesai." << endl;
+            post = cariPost(daftarPost, idPost);
 
-        } else {
-            cout << "Pilihan tidak tersedia." << endl;
+            if (post == Nil) {
+                cout << "Post tidak ditemukan.\n";
+
+            } else if (pilihan == "9") {
+                cout << post->info.id << " | "
+                     << post->info.userId << " | "
+                     << post->info.konten << " | "
+                     << post->info.media << " | "
+                     << post->info.waktuBuat << endl;
+
+                cout << "Jumlah tag: " << jumlahTag(post) << endl;
+
+            } else {
+                hapusPost(daftarPost, post);
+                cout << "Post dihapus.\n";
+            }
+
+        } else if (pilihan == "10" || pilihan == "14") {
+            cout << "ID tag: ";
+            getline(cin, idTag);
+
+            tag = cariTag(daftarTag, idTag);
+
+            if (tag == Nil) {
+                cout << "Tag tidak ditemukan.\n";
+
+            } else if (pilihan == "10") {
+                cout << "#" << tag->info.nama
+                     << " | Jumlah post: "
+                     << jumlahPost(daftarPost, tag) << endl;
+
+            } else {
+                hapusTag(daftarTag, daftarPost, akar, tag);
+                cout << "Tag dihapus.\n";
+            }
+
+        } else if (pilihan == "15" || pilihan == "16") {
+            popularitas(daftarTag, daftarPost, pilihan == "15");
+
+        } else if (pilihan == "17") {
+            tampilPasangan(daftarPost, daftarTag);
+
+        } else if (pilihan != "0") {
+            cout << "Pilihan tidak tersedia.\n";
         }
 
     } while (pilihan != "0" && cin);
