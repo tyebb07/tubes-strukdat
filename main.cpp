@@ -19,19 +19,29 @@ int main() {
 
     createList(daftarPost, daftarTag);
 
-    do {
-        cout << "\n=== POSTINGAN DAN TAG ===\n"
-             << "1. Tambah post          2. Tambah tag\n"
-             << "3. Pasang tag           4. Semua post dan tag\n"
-             << "5. Semua tag dan post   6. Cari post lewat nama tag\n"
-             << "7. Frekuensi periode    8. Traversal dan statistik BST\n"
-             << "9. Cari post dan hitung tag\n"
-             << "10. Cari tag dan hitung post\n"
-             << "11. Cek relasi          12. Hapus relasi\n"
-             << "13. Hapus post          14. Hapus tag dan simpul BST\n"
-             << "15. Tag terpopuler      16. Urutan popularitas\n"
-             << "17. Pasangan tag teratas\n"
-             << "0. Keluar\n";
+        do {
+        cout << "\n====================================\n";
+        cout << "   POSTINGAN DAN TAG MEDIA SOSIAL\n";
+        cout << "====================================\n";
+        cout << "1.  Tambah post\n";
+        cout << "2.  Tambah tag\n";
+        cout << "3.  Pasang tag\n";
+        cout << "4.  Semua post dan tag\n";
+        cout << "5.  Semua tag dan post\n";
+        cout << "6.  Cari post lewat nama tag\n";
+        cout << "7.  Frekuensi periode\n";
+        cout << "8.  Traversal dan statistik BST\n";
+        cout << "9.  Cari post dan hitung tag\n";
+        cout << "10. Cari tag dan hitung post\n";
+        cout << "11. Cek relasi\n";
+        cout << "12. Hapus relasi\n";
+        cout << "13. Hapus post\n";
+        cout << "14. Hapus tag dan simpul BST\n";
+        cout << "15. Tag terpopuler\n";
+        cout << "16. Urutan popularitas\n";
+        cout << "17. Pasangan tag teratas\n";
+        cout << "0.  Keluar\n";
+        cout << "====================================\n";
 
         cout << "Pilih menu: ";
         getline(cin, pilihan);
